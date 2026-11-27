@@ -1,13 +1,13 @@
 
 from cairo import Path
-from ..DataStructure.DataBuild import Data_constructor
 
-def Boot_process(Data_constructor_function):
+
+def Boot_process(Functions):
     data = Boot_loading()
     if type(data) is list:
         
-        Data_constructor_function(data)
-        
+        return Functions(data)
+    return data
 
 def loading():
     import json
@@ -48,4 +48,3 @@ def loader_error_handler(Error):
     print(f"Error loading data: {Error}")
     print()
 
-loaded_data = Boot_loading()
