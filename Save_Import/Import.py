@@ -2,7 +2,16 @@
 from cairo import Path
 from enum import Enum
 
-def Boot_process(Functions):
+def Boot_process(Functions :list)-> list | str:
+    """
+    This function will run the boot process of the program and return the data that is loaded from the data.
+    json file or the data.csv file in the downloads folder
+    
+    params
+    - Functions = list of functions that are used in the boot process
+    returns
+    - data = list of data that is loaded from the data.json file or the data.csv file in the downloads folder
+    """
     data = Boot_loading()
     if type(data) is list:
 
@@ -26,23 +35,38 @@ def Boot_process(Functions):
 
         
         format_key = [[Functions[2](2).name,"D"],[Functions[2](3).space.name, "X"],[Functions[2](1).String.name,"L"],[Functions[2](4).Special.name,"S"]]
-        verification = Functions[1](data, format, format_key)
+        verification = Functions[1](data, format, format_key, error_handler=loader_error_handler_Main)
         verified_data = verification.verification_process()
         return Functions[0](verified_data)
     return data
 
-def loading():
+def loading()-> list:
+    """
+    This function will load the data from the data.json file and return the data that is loaded
+    params
+    - none
+    returns - data = list of data that is loaded from the data.json file
+    """
     import json
     
     with open('data.json', 'r') as file:
         data = json.load(file)
     return data
 
-def Boot_loading():
+def Boot_loading()-> list | str | None:
+    """
+    This function will load the data from the data.json file or the data.csv file in the downloads folder and 
+    return the data that is loaded from the data.json file or the data.csv file in the downloads folder
+    params
+    - none
+    returns
+    - data = list of data that is loaded from the data.json file or the data.csv file in the downloads folder
+    - error message = if the data is not loaded from the data.json file or the data.csv file in the downloads folder
+    """
     try:
         return loading()
     except FileNotFoundError:
-        loader_error_handler("""File not found in internal storage going to load from downloads folder.""")
+        loader_error_handler_Main("""File not found in internal storage going to load from downloads folder.""", "FileNotFoundError")
         try:
             data = loading_new()
 
@@ -50,13 +74,21 @@ def Boot_loading():
 
         
         except FileNotFoundError:
-            loader_error_handler("""File not found in internal storage or downloads folder.
+            loader_error_handler_Main("""File not found in internal storage or downloads folder.
 Please ensure the data csv is present in Downloads folder.
-            """)
+            """, "FileNotFoundError")
 
     return None
 
 def loading_new():
+    """
+    This function will load the data from the data.csv file in the downloads folder 
+    and return the data that is loaded from the data.csv file in the downloads folder
+    params
+    - none
+    returns
+    - data = list of data that is loaded from the data.csv file in the downloads folder
+    """
     import csv
     from pathlib import Path
 
@@ -67,7 +99,81 @@ def loading_new():
         data = list(data)
     return data
 
-def loader_error_handler(Error):
+def loader_error_handler_Main(Error,Type :str,record : list = None):
+    """
+    This function will handle the error that is raised when the data is not loaded correctly
+    params
+    - Error = error message that is raised when the data is not loaded correctly
+    - Type = type of error that is raised
+    returns
+    - none Yet 
+    """
+    if Type == "FileNotFoundError":
+        error_handler(Error=Error)
+    if Type == "ValueError":
+        error_handler(Error=Error)
+        database_record_print(record)
+        return error_database_handler()
+
+    # this needs to allow for user input to continue or exit the program for a super function for this handler
+
+def database_record_print(record : list = None):
+    """
+    This function will print the database record that is being added to the database
+    params
+    - none
+    returns
+    - none
+    """
+    print("Database Record:")
+    print("Site_ID, Site_Name, Postcode, Turbine_ID, Date_Reading, Time_Reading, Value")
+    print("------------------------------------------------------------")
+    print(record)
+
+def error_database_handler():
+    """
+    This function will handle the error that is raised when the data is not in the correct format
+    params
+    - none
+    returns
+    - bool True for conitnue and False for throw"""
+    while True:
+        Response = input("what would you like to do with the error? (help): ").strip().lower()
+        match Response:
+            case "help":
+                print("This is the help menu for the error handler")
+                print("""
+        continue formats
+        Throw -The data row is not in the correct format and will not be added to the database
+        continue - The data row is not in the correct format and will be added to the database as is (may cause issues with the database)
+        
+        exit format
+        exit - The program will exit and the data will not be added to the database
+                """)
+            case "continue":
+                print("The data row is not in the correct format and will be added to the database as is (may cause issues with the database)")
+                return True
+            case "throw":
+                print("The data row is not in the correct format and will not be added to the database")
+                return False
+
+            case "exit":
+                import sys
+                print("The program will exit and the data will not be added to the database")
+                sys.exit(0)
+                
+            
+
+
+def error_handler(Error):
+    """
+    This function will handle the error that is raised when the data is not loaded correctly
+    params
+    - Error = error message that is raised when the data is not loaded correctly
+    returns
+    - none Yet 
+    """
     print(f"Error loading data: {Error}")
     print()
+    # this needs to allow for user input to continue or exit the program for a super function for this handler
 
