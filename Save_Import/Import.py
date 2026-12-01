@@ -12,7 +12,9 @@ def Boot_process(Functions :list)-> list | str:
     returns
     - data = list of data that is loaded from the data.json file or the data.csv file in the downloads folder
     """
+
     data = Boot_loading()
+    data_construct = Functions[0]()
     if type(data) is list:
 
         format = {0:{"Type":str, "Length":[5,5]}
@@ -37,8 +39,17 @@ def Boot_process(Functions :list)-> list | str:
         format_key = [[Functions[2](2).name,"D"],[Functions[2](3).space.name, "X"],[Functions[2](1).String.name,"L"],[Functions[2](4).Special.name,"S"]]
         verification = Functions[1](data, format, format_key, error_handler=loader_error_handler_Main)
         verified_data = verification.verification_process()
-        return Functions[0](verified_data)
-    return data
+        
+        return data_construct.data_constructor(verified_data)
+    status = data_construct.prepackaged_data(data)
+    if status == "Prepackaged data initialized successfully":
+        return data_construct.data
+    error_handler(status)
+
+    
+    input("Press Enter to exit...")
+    exit(0)
+    
 
 def loading()-> list:
     """
@@ -167,13 +178,12 @@ def error_database_handler():
 
 def error_handler(Error):
     """
-    This function will handle the error that is raised when the data is not loaded correctly
-    params
+    This function will print the error for the error handler
     - Error = error message that is raised when the data is not loaded correctly
     returns
-    - none Yet 
+    - none
     """
     print(f"Error loading data: {Error}")
     print()
-    # this needs to allow for user input to continue or exit the program for a super function for this handler
+    
 
