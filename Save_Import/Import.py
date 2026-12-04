@@ -12,9 +12,12 @@ def Boot_process(Functions :list)-> list | str:
     returns
     - data = list of data that is loaded from the data.json file or the data.csv file in the downloads folder
     """
-
+    
     data = Boot_loading()
-    data_construct = Functions[0]()
+    if type(data) is dict:
+        data_construct = Functions[0](pre_packaged_data=data)
+    else:
+        data_construct = Functions[0]()
     if type(data) is list:
 
         format = {0:{"Type":str, "Length":[5,5]}
@@ -41,14 +44,8 @@ def Boot_process(Functions :list)-> list | str:
         verified_data = verification.verification_process()
         
         return data_construct.data_constructor(verified_data)
-    status = data_construct.prepackaged_data(data)
-    if status == "Prepackaged data initialized successfully":
-        return data_construct.data
-    error_handler(status)
-
     
-    input("Press Enter to exit...")
-    exit(0)
+    return data_construct.data
     
 
 def loading()-> list:
@@ -59,12 +56,17 @@ def loading()-> list:
     returns - data = list of data that is loaded from the data.json file
     """
     import json
-    
-    with open('data.json', 'r') as file:
+    from pathlib import Path
+    current_directory = Path(__file__).resolve().parent
+    parent_directory = current_directory.parent
+    target_directory = parent_directory / "Save_Import"
+
+
+    with open(target_directory / "constructed_data.json", 'r') as file:
         data = json.load(file)
     return data
 
-def Boot_loading()-> list | str | None:
+def Boot_loading()-> list | str | dict | None:
     """
     This function will load the data from the data.json file or the data.csv file in the downloads folder and 
     return the data that is loaded from the data.json file or the data.csv file in the downloads folder
@@ -75,7 +77,8 @@ def Boot_loading()-> list | str | None:
     - error message = if the data is not loaded from the data.json file or the data.csv file in the downloads folder
     """
     try:
-        return loading()
+
+        return dict(loading())
     except FileNotFoundError:
         loader_error_handler_Main("""File not found in internal storage going to load from downloads folder.""", "FileNotFoundError")
         try:

@@ -10,44 +10,12 @@ class Dataconstruct:
 
     returns none
     """
-    def __init__(self):
-        self.data = {}
-        self.file_path = None
+    def __init__(self,pre_packaged_data: dict = None):
+        if pre_packaged_data is not None:
+            self.data = pre_packaged_data
+        else:
+            self.data = {}
         
-    def json_import(self, file_path:str="constructed_data.json"):
-        """
-        Imports data from a JSON file and initializes the data structure.
-
-        params
-        - file_path = the path to the JSON file containing the data
-
-        returns
-        - none
-        """
-        with open(file_path, "r") as f:
-            self.data = json.load(f)
-
-    def prepackaged_data(self) -> str:
-        """
-        Initializes the data structure with prepackaged data from given json, should only
-        change filepath if completely certian that data is verified as it skips verifcation
-        params
-        - none
-
-        returns
-        - string for status
-        """
-        try:
-            if self.file_path is not None:
-                data = self.json_import(self.file_path)
-            else:
-                data = self.json_import()
-            self.data = data
-            return "Prepackaged data initialized successfully"
-        except Exception as e:
-            return f"Error initializing prepackaged data: {e}"
-        # I don't expect many errors here as the packages location is already known
-
 
     def data_constructor(self, data:list=None) -> str:
         if data is None:
@@ -70,7 +38,12 @@ class Dataconstruct:
                 self.turbine_constructor(record=record)
             else:
                 self.records(record=record)
-        with open("constructed_data.json", "w") as f:
+        from pathlib import Path
+        current_directory = Path(__file__).resolve().parent
+        parent_directory = current_directory.parent
+        target_directory = parent_directory / "Save_Import"
+
+        with open(target_directory / "constructed_data.json", "w") as f:
             json.dump(self.data, f)
         return f"Data constructed successfully and saved to system"
 
