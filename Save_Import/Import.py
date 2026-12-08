@@ -176,9 +176,6 @@ def error_database_handler():
                 print("The program will exit and the data will not be added to the database")
                 sys.exit(0)
                 
-            
-
-
 def error_handler(Error):
     """
     This function will print the error for the error handler

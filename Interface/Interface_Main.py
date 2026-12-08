@@ -37,11 +37,15 @@ class Interface:
                 break
             elif user_input == commands[1][0]:
                 print("Available commands:")
-                for cmd, description in commands[0:2]:
+                for item in commands[0:2]:
+                    cmd, description = item
                     print(f"- '{cmd}': {description}")
             else:
                 found_data =self.search(user_input)
-                self.interface_loop_inner(found_data)
+                if type(found_data) is not str:
+                    self.interface_loop_inner(found_data)
+                else:
+                    self.print_function(f"{found_data} or the input is an invalid command. Please try again. help for a list of commands.")
 
     def search(self, search_term: str):
         """
@@ -65,7 +69,7 @@ class Interface:
                 self.print_function(f"Found turbine: {search_turbine}")
                 return search_turbine
             else:
-                self.print_function(f"No results found for: {search_term}")
+                return "No results found for: {search_term}"
 
             
     def search_site_ID(self, site_id: str):
@@ -119,19 +123,25 @@ class Interface:
         """
         while True:
             user_input = input("Enter a command (or 'back' to return): ")
-            if user_input == commands[2][0]:
+            if user_input == commands[3][0]:
                 print("Returning to the main interface.")
                 break
             elif user_input == commands[1][0]:
                 print("Available commands:")
-                print(f"- '{commands[2][0]}': {commands[2][1]}")
-                print(f"- '{commands[1][0]}': {commands[1][1]}")
-                for cmd, description in commands[1] + commands[3:6]:
+                local_commands = [commands[1]] + commands[3:6]
+                # I have added [] around commands[1] to make it a list so that it can be concatenated with the other commands
+                # only tempory need to come up with a better way to do this
+                for item in local_commands:
+                    cmd, description = item
                     print(f"- '{cmd}': {description}")
             elif user_input == commands[4][0]:
+                # this is most power
+                pass
+            elif user_input == commands[5][0]:
+                #this is least power
                 pass
             else:
-                self.print_function(f"Command '{user_input}' not recognized. Please try again.")
+                self.print_function(f"Command '{user_input}' not recognized. Please try again. 'help' for a list of commands.")
 
     def most_power(self, data):
         """
@@ -147,3 +157,30 @@ class Interface:
                 max_power_value = record["Value"]
                 max_power_record = record
         return max_power_record
+
+
+class Interface_harness:
+    """
+    This class is a harness for the Interface class, allowing for testing and demonstration.
+    """
+    def __init__(self):
+        self.interface = Interface(data_loaded={'66808': {'Site Name': 'Windy Heights', 'Postcode': 'QX65Q 20YO', 'Turbines': {'NC383': {'Records': {'20230504': {'Time': '11:00', 'Value': '3.22'}, '20230306': {'Time': '06:30', 'Value': '4.74'}, '20230324': {'Time': '22:30', 'Value': '2.24'}, '20230424': {'Time': '03:00', 'Value': '2.21'}}}, 'AB233': {'Records': {'20231026': {'Time': '22:30', 'Value': '2.09'}, '20230701': {'Time': '01:00', 'Value': '3.96'}, '20230919': {'Time': '19:30', 'Value': '2.99'}, '20230614': {'Time': '06:00', 'Value': '3.84'}}}, 'JG593': {'Records': {'20230914': {'Time': '21:00', 'Value': '3.06'}, '20230223': {'Time': '15:00', 'Value': '1.3'}, '20231113': {'Time': '18:00', 'Value': '3.62'}, '20230918': {'Time': '05:00', 'Value': '3.42'}}}}}})  # Initialize the interface with an empty dictionary
+
+    def run_from_outer(self):
+        """
+        Runs the interface harness, starting the outer interface loop.
+        """
+        self.interface.interface_loop_outer()
+
+    def run_from_inner(self, found_data):
+        """
+        Runs the inner interface loop with the provided found data.
+        params - found_data: The data found by the search function.
+        returns - None
+        """
+        self.interface.interface_loop_inner(found_data)
+
+
+found_data = {'66808': {'Site Name': 'Windy Heights', 'Postcode': 'QX65Q 20YO', 'Turbines': {'NC383': {'Records': {'20230504': {'Time': '11:00', 'Value': '3.22'}, '20230306': {'Time': '06:30', 'Value': '4.74'}, '20230324': {'Time': '22:30', 'Value': '2.24'}, '20230424': {'Time': '03:00', 'Value': '2.21'}}}, 'AB233': {'Records': {'20231026': {'Time': '22:30', 'Value': '2.09'}, '20230701': {'Time': '01:00', 'Value': '3.96'}, '20230919': {'Time': '19:30', 'Value': '2.99'}, '20230614': {'Time': '06:00', 'Value': '3.84'}}}, 'JG593': {'Records': {'20230914': {'Time': '21:00', 'Value': '3.06'}, '20230223': {'Time': '15:00', 'Value': '1.3'}, '20231113': {'Time': '18:00', 'Value': '3.62'}, '20230918': {'Time': '05:00', 'Value': '3.42'}}}}}}
+interface_harness = Interface_harness()
+interface_harness.run_from_inner(found_data)
