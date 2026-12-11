@@ -89,7 +89,7 @@ def Boot_loading()-> list | str | dict | None:
         
         except FileNotFoundError:
             loader_error_handler_Main("""File not found in internal storage or downloads folder.
-Please ensure the data csv is present in Downloads folder.
+Please ensure the 'data.csv' file is present in Downloads folder.
             """, "FileNotFoundError")
 
     return None
