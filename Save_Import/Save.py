@@ -51,13 +51,3 @@ def verifiy_filename(filename:str):
     if len(filename) > 255:
         return "Invalid filename. Please use a filename with less than 255 characters."
 
-saveing_analysation_name("""data 
- more data
- testing 
-""")
-
-
-
-
-
-

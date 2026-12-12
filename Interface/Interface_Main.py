@@ -7,7 +7,8 @@ commands = [
     ["Back", "Return to the main interface"],
     ["Most", "Show the most power in the site (average) or record in turbine"],
     ["Least", "Show the least power in the site (average) or record in turbine"],
-    ["Average", "Show the average power in the site (average) or turbine (average)"]
+    ["Average", "Show the average power in the site (average) or turbine (average)"],
+    ["Sites", "prints the names of all sites"]
 ]
 
 class Interface:
@@ -17,6 +18,7 @@ class Interface:
         """
         self.data = data_loaded
         self.data_analysis = analysis
+        self.history = f""""""
 
     def print_function(self,print_data: str)->None:
         """
@@ -26,6 +28,15 @@ class Interface:
         """
         print(print_data)
 
+    def print_function_Hist(self, print_data: str) -> None:
+        """
+        Prints the provided data to the console and adds it to the history.
+        params - print_data (str): The data to be printed and added to history.
+        returns - None
+        """
+        self.print_function(print_data)
+        self.history += print_data
+
     def interface_loop_outer(self):
         """
         Starts the interface loop, allowing the user to interact with the data.
@@ -33,17 +44,21 @@ class Interface:
         returns - None
         """
         while True:
-            user_input = input("Enter a site or turbine (or 'exit' to quit): ")
+            user_input = input("Enter a site or turbine (or 'exit' to quit): ").capitalize()
             if user_input == commands[0][0]:
                 print("Exiting the interface.")
                 break
             elif user_input == commands[1][0]:
                 print("Available commands:")
-                for item in commands[0:2]:
+                for item in commands[0:2]+commands[7:8]:
                     cmd, description = item
                     print(f"- '{cmd}': {description}")
+            elif user_input == commands[7][0]:
+                self.print_function("Sites:")
+                for site_id in self.data:
+                    self.print_function(f"  - {site_id}")
             else:
-                found_data =self.search(user_input)
+                found_data = self.search(user_input)
                 if type(found_data) is not str:
                     self.interface_loop_inner(found_data)
                 else:
@@ -60,18 +75,48 @@ class Interface:
         search_site_name = self.search_site_name(search_term)
         search_turbine = self.search_turbine(search_term)
         if type(search_site) is not str:
-            self.print_function(f"Found site: {search_site}")
+            internal_data = search_site[search_site.keys()[0]]
+            data = f"""
+            Found site by name: {internal_data["Site Name"]}
+            Site has Postcode of: {internal_data["Postcode"]}
+            """
+            
+            for key in list(internal_data.keys()):
+                if key != "Site Name" and key != "Postcode":
+                    data += f"{key}\n"
+            
+                self.print_function_Hist(data)
+            self.print_function_Hist(f"Found site: {search_site}")
+
             return search_site
         elif type(search_site_name) is not str:
-            self.print_function(f"Found site by name: {search_site_name}")
+            internal_data = search_site_name[search_site_name.keys()[0]]
+            data = f"""
+Found site by name: {internal_data["Site Name"]}
+Site has Postcode of: {internal_data["Postcode"]}
+"""
+            
+            for key in list(internal_data.keys()):
+                if key != "Site Name" and key != "Postcode":
+                    data += f"{key}\n"
+
+            self.print_function_Hist(data)
+
             return search_site_name
+        
         else:
             
             if type(search_turbine) is not str:
-                self.print_function(f"Found turbine: {search_turbine}")
+                internal_data = search_turbine[search_turbine.keys()[0]]
+                data = f"""
+Found turbine: {search_turbine.keys()[0]}
+Number of records :{len(internal_data)}
+"""
+
+                self.print_function_Hist(data)
                 return search_turbine
             else:
-                return "No results found for: {search_term}"
+                return f"No results found for: {search_term}"
 
             
     def search_site_ID(self, site_id: str):
@@ -144,22 +189,23 @@ class Interface:
                 data = found_data[data_keys[0]]
                 if "Turbines" in data:
                     analysis_result = self.data_analysis.Site_Most_Power(data)
-                    self.print_function(f"Most power generated on average by turbine ID: {analysis_result[0]} with average power: {analysis_result[1]}")
+                    self.print_function_Hist(f"Most power generated on average by turbine ID: {analysis_result[0]} with average power: {analysis_result[1]}\n")
                 elif "Records" in data:
                     analysis_result = self.data_analysis.Turbine_Most_Power(data)
-                    self.print_function(f"Most power generated by turbine: {analysis_result}")
+                    data = f"Most power generated by turbine: {analysis_result}\n"
+                    self.print_function_Hist(data)
                 else:
-                    self.print_function(f"Data structure not recognized for most power analysis.")
+                    self.print_function(f"Data structure not recognized for most power analysis.\n")
             elif user_input == commands[5][0]:
                 #this is least power
                 data_keys = list(found_data.keys())
                 data = found_data[data_keys[0]]
                 if "Turbines" in data:
                     analysis_result = self.data_analysis.Site_Least_Power(data)
-                    self.print_function(f"Least power generated on average by turbine ID: {analysis_result[0]} with average power: {analysis_result[1]}")
+                    self.print_function_Hist(f"Least power generated on average by turbine ID: {analysis_result[0]} with average power: {analysis_result[1]}\n")
                 elif "Records" in data:
                     analysis_result = self.data_analysis.Turbine_Least_Power(data)
-                    self.print_function(f"Least power generated by turbine: {analysis_result}")
+                    self.print_function_Hist(f"Least power generated by turbine: {analysis_result}\n")
                 else:
                     self.print_function(f"Data structure not recognized for least power analysis.")
 
@@ -169,10 +215,10 @@ class Interface:
                 data = found_data[data_keys[0]]
                 if "Turbines" in data:
                     analysis_result = self.data_analysis.Site_average_Power(data)
-                    self.print_function(f"Average power generated on average by all turbines: {analysis_result[0]}")
+                    self.print_function_Hist(f"Average power generated on average by all turbines: {analysis_result}")
                 elif "Records" in data:
                     analysis_result = self.data_analysis.Turbine_average_Power(data)
-                    self.print_function(f"Average power generated by turbine: {analysis_result}")
+                    self.print_function_Hist(f"Average power generated by turbine: {analysis_result}")
                 else:
                     self.print_function(f"Data structure not recognized for average power analysis.")
             else:
