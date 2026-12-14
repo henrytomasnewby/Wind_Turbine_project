@@ -44,16 +44,17 @@ class Interface:
         returns - None
         """
         while True:
-            user_input = input("Enter a site or turbine (or 'exit' to quit): ").capitalize()
-            if user_input == commands[0][0]:
+            user_input = input("Enter a site or turbine (or 'exit' to quit): ")
+            comand = user_input.capitalize()
+            if comand == commands[0][0]:
                 print("Exiting the interface.")
                 break
-            elif user_input == commands[1][0]:
+            elif comand == commands[1][0]:
                 print("Available commands:")
                 for item in commands[0:2]+commands[7:8]:
                     cmd, description = item
                     print(f"- '{cmd}': {description}")
-            elif user_input == commands[7][0]:
+            elif comand == commands[7][0]:
                 self.print_function("Sites:")
                 for site_id in self.data:
                     self.print_function(f"  - {site_id}")
@@ -75,30 +76,29 @@ class Interface:
         search_site_name = self.search_site_name(search_term)
         search_turbine = self.search_turbine(search_term)
         if type(search_site) is not str:
-            internal_data = search_site[search_site.keys()[0]]
+            internal_data = search_site[list(search_site.keys())[0]]
             data = f"""
             Found site by name: {internal_data["Site Name"]}
             Site has Postcode of: {internal_data["Postcode"]}
             """
             
-            for key in list(internal_data.keys()):
+            for key in list(internal_data["Turbines"].keys()):
                 if key != "Site Name" and key != "Postcode":
                     data += f"{key}\n"
             
-                self.print_function_Hist(data)
-            self.print_function_Hist(f"Found site: {search_site}")
+            self.print_function_Hist(data)
 
             return search_site
         elif type(search_site_name) is not str:
-            internal_data = search_site_name[search_site_name.keys()[0]]
+            internal_data = search_site_name[list(search_site_name.keys())[0]]
             data = f"""
 Found site by name: {internal_data["Site Name"]}
 Site has Postcode of: {internal_data["Postcode"]}
 """
             
-            for key in list(internal_data.keys()):
-                if key != "Site Name" and key != "Postcode":
-                    data += f"{key}\n"
+            for key in list(internal_data["Turbines"].keys()):
+                
+                data += f"{key}\n"
 
             self.print_function_Hist(data)
 
@@ -107,9 +107,9 @@ Site has Postcode of: {internal_data["Postcode"]}
         else:
             
             if type(search_turbine) is not str:
-                internal_data = search_turbine[search_turbine.keys()[0]]
+                internal_data = search_turbine[list(search_turbine.keys())[0]]["Records"]
                 data = f"""
-Found turbine: {search_turbine.keys()[0]}
+Found turbine: {list(search_turbine.keys())[0]}
 Number of records :{len(internal_data)}
 """
 
@@ -145,7 +145,7 @@ Number of records :{len(internal_data)}
         for site_id, site_data in data.items():
             if site_data.get("Site Name") == site_name:
                 
-                return site_data
+                return {site_id:site_data}
         return f"Site with name {site_name} not found."
 
     def search_turbine(self, turbine_id: str):
@@ -170,11 +170,12 @@ Number of records :{len(internal_data)}
         returns - None
         """
         while True:
-            user_input = input("Enter a command (or 'back' to return): ").capitalize()
-            if user_input == commands[3][0]:
+            user_input = input("Enter a command (or 'back' to return): ")
+            command = user_input.capitalize()
+            if command == commands[3][0]:
                 print("Returning to the main interface.")
                 break
-            elif user_input == commands[1][0]:
+            elif command == commands[1][0]:
                 print("Available commands:")
                 local_commands = [commands[1]] + commands[3:6]
                 # I have added [] around commands[1] to make it a list so that it can be concatenated with the other commands
@@ -182,7 +183,7 @@ Number of records :{len(internal_data)}
                 for item in local_commands:
                     cmd, description = item
                     print(f"- '{cmd}': {description}")
-            elif user_input == commands[4][0]:
+            elif command == commands[4][0]:
                 # this is most power
                 
                 data_keys = list(found_data.keys())
@@ -192,11 +193,11 @@ Number of records :{len(internal_data)}
                     self.print_function_Hist(f"Most power generated on average by turbine ID: {analysis_result[0]} with average power: {analysis_result[1]}\n")
                 elif "Records" in data:
                     analysis_result = self.data_analysis.Turbine_Most_Power(data)
-                    data = f"Most power generated by turbine: {analysis_result}\n"
+                    data = f"Most power generated by turbine: {analysis_result[1]} on the date of {analysis_result[0]}\n"
                     self.print_function_Hist(data)
                 else:
                     self.print_function(f"Data structure not recognized for most power analysis.\n")
-            elif user_input == commands[5][0]:
+            elif command == commands[5][0]:
                 #this is least power
                 data_keys = list(found_data.keys())
                 data = found_data[data_keys[0]]
@@ -205,11 +206,11 @@ Number of records :{len(internal_data)}
                     self.print_function_Hist(f"Least power generated on average by turbine ID: {analysis_result[0]} with average power: {analysis_result[1]}\n")
                 elif "Records" in data:
                     analysis_result = self.data_analysis.Turbine_Least_Power(data)
-                    self.print_function_Hist(f"Least power generated by turbine: {analysis_result}\n")
+                    self.print_function_Hist(f"Least power generated by turbine: {analysis_result[1]} on the date {analysis_result[0]}\n")
                 else:
                     self.print_function(f"Data structure not recognized for least power analysis.")
 
-            elif user_input == commands[6][0]:
+            elif command == commands[6][0]:
                 # this is average power
                 data_keys = list(found_data.keys())
                 data = found_data[data_keys[0]]
@@ -231,7 +232,23 @@ class Interface_harness:
     This class is a harness for the Interface class, allowing for testing and demonstration.
     """
     def __init__(self, analysis):
-        self.interface = Interface(analysis=analysis ,data_loaded={'66808': {'Site Name': 'Windy Heights', 'Postcode': 'QX65Q 20YO', 'Turbines': {'NC383': {'Records': {'20230504': {'Time': '11:00', 'Value': '3.22'}, '20230306': {'Time': '06:30', 'Value': '4.74'}, '20230324': {'Time': '22:30', 'Value': '2.24'}, '20230424': {'Time': '03:00', 'Value': '2.21'}}}, 'AB233': {'Records': {'20231026': {'Time': '22:30', 'Value': '2.09'}, '20230701': {'Time': '01:00', 'Value': '3.96'}, '20230919': {'Time': '19:30', 'Value': '2.99'}, '20230614': {'Time': '06:00', 'Value': '3.84'}}}, 'JG593': {'Records': {'20230914': {'Time': '21:00', 'Value': '3.06'}, '20230223': {'Time': '15:00', 'Value': '1.3'}, '20231113': {'Time': '18:00', 'Value': '3.62'}, '20230918': {'Time': '05:00', 'Value': '3.42'}}}}}})
+        self.interface = Interface(analysis=analysis ,data_loaded={'66808': {'Site Name': 'Windy Heights', 'Postcode': 'QX65Q 20YO', 'Turbines': {
+            'NC383': {'Records': {
+                '20230504': {'Time': '11:00', 'Value': 3.22}, 
+                '20230306': {'Time': '06:30', 'Value': 4.74}, 
+                '20230324': {'Time': '22:30', 'Value': 2.24}, 
+                '20230424': {'Time': '03:00', 'Value': 2.21}}}, 
+            'AB233': {'Records': {
+                '20231026': {'Time': '22:30', 'Value': 2.09}, 
+                '20230701': {'Time': '01:00', 'Value': 3.96}, 
+                '20230919': {'Time': '19:30', 'Value': 2.99}, 
+                '20230614': {'Time': '06:00', 'Value': 3.84}}}, 
+            'JG593': {'Records': {
+                '20230914': {'Time': '21:00', 'Value': 3.06}, 
+                '20230223': {'Time': '15:00', 'Value': 1.3}, 
+                '20231113': {'Time': '18:00', 'Value': 3.62}, 
+                '20230918': {'Time': '05:00', 'Value': 3.42}}}
+            }}})
 
     def run_from_outer(self):
         """

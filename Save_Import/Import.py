@@ -15,9 +15,9 @@ def Boot_process(Functions :list)-> list | str:
     
     data = Boot_loading()
     if type(data) is dict:
-        data_construct = Functions[0](pre_packaged_data=data)
+        data_construct = Functions["Database_constructor"](pre_packaged_data=data)
     else:
-        data_construct = Functions[0]()
+        data_construct = Functions["Database_constructor"]()
     if type(data) is list:
 
         format = {0:{"Type":str, "Length":[5,5]}
@@ -39,8 +39,8 @@ def Boot_process(Functions :list)-> list | str:
 
 
         
-        format_key = [[Functions[2](2).name,"D"],[Functions[2](3).space.name, "X"],[Functions[2](1).String.name,"L"],[Functions[2](4).Special.name,"S"]]
-        verification = Functions[1](data, format, format_key, error_handler=loader_error_handler_Main)
+        format_key = [[Functions["format_key_enum"](2).name,"D"],[Functions["format_key_enum"](3).space.name, "X"],[Functions["format_key_enum"](1).String.name,"L"],[Functions["format_key_enum"](4).Special.name,"S"]]
+        verification = Functions["Verification"](data, format, format_key, error_handler=loader_error_handler_Main)
         verified_data = verification.verification_process()
         
         return data_construct.data_constructor(verified_data)

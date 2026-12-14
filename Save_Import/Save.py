@@ -40,14 +40,16 @@ def verifiy_filename(filename:str):
         return "Filename cannot be empty."
     elif not filename.endswith(".txt"):
         return "Invalid filename. Please use a .txt file."
-    elif any(char in filename for char in r'<>:"\|?*'):
+    elif any([char in filename for char in r'<>:"\|?*']):
         return "Invalid filename. Please avoid using special characters. except for path characters."
-    if any(char in filename for char in r'/'):
-        return "file path detected"
+    if any([char in filename for char in r'/']):
+        path = "file path detected"
     if filename.startswith("/"):
         return "when making file path please do not start with / as this will be added automatically to the file path"
-    if any(char in filename for char in r' '):
+    if any([char in filename for char in r' ']):
         return "Invalid filename. Please avoid using blank spaces."
     if len(filename) > 255:
         return "Invalid filename. Please use a filename with less than 255 characters."
+    
+    return path
 

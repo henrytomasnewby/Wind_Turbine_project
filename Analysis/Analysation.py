@@ -8,8 +8,8 @@ def Turbine_Most_Power(turbine_data : dict):
     """
     max_power = 0
     for items in list(turbine_data["Records"].items()):
-        if max_power < max(items[1]["Value"]):
-            max_power = max(items[1]["Value"])
+        if max_power < items[1]["Value"]:
+            max_power = items[1]["Value"]
             max_power_date = items[0]
     return max_power_date, max_power
 
@@ -21,8 +21,8 @@ def Turbine_Least_Power(turbine_data : dict):
     """
     min_power = float('inf')
     for items in list(turbine_data["Records"].items()):
-        if min_power > min(items[1]["Value"]):
-            min_power = min(items[1]["Value"])
+        if min_power > items[1]["Value"]:
+            min_power = items[1]["Value"]
             min_power_date = items[0]
     return min_power_date, min_power
 

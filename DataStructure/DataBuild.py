@@ -22,15 +22,11 @@ class Dataconstruct:
             return f"error: No data provided"
         """
         data constructor is a system which builds the datastructure for the dataconstruct.
-
         params
         - data = the list of data records to construct
-
         reutrns
         - a status message indicating the data construction status
-        """
-
-        # Placeholder for the actual data construction logic
+        """ # Placeholder for the actual data construction logic
         for record in data:
             if record[0] not in list(self.data.keys()):
                 self.site_constructor(record=record)
@@ -50,7 +46,6 @@ class Dataconstruct:
     def site_constructor(self,record:list):
         """
         site_constructor is a system which builds the site structure for the dataconstruct.
-
         params
         - record = a list containing the site information
 
@@ -82,7 +77,7 @@ class Dataconstruct:
         - current record
 
         """
-        self.data[record[0]]["Turbines"][record[3]]["Records"].update({record[4]:{"Time":record[5],"Value":record[6]}})
+        self.data[record[0]]["Turbines"][record[3]]["Records"].update({record[4]:{"Time":record[5],"Value":float(record[6])}})
 
         
 
