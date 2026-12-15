@@ -1,5 +1,3 @@
-
-from cairo import Path
 from enum import Enum
 
 def Boot_process(Functions :list)-> list | str:
