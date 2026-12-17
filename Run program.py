@@ -7,7 +7,7 @@ import csv
 ## start file
 
 
-
+ 
 
 List = []
 validate()

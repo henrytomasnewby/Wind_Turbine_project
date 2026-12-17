@@ -1,7 +1,7 @@
 import csv
 
-csv_file = open("ImportingData/Wind.csv","r")
-Wind = open("Wind_validated.csv","w")
+csv_file = open("/ImportingData/Wind.csv","r")
+Wind = open("/ImportingData/Wind_validated.csv","w")
 
 def error_handler(row:list,pos_error:list):
     print(f"invalid data at {pos_error[0]} current loop the data is {row} with error occuring at {row[pos_error[1]]}")
