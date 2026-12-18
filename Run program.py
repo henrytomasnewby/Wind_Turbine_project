@@ -3,6 +3,11 @@ from ImportingData.ImportingDataV2  import *
 from SearchingForCurrentData.DataSearch import *
 import time
 import csv
+from pathlib import Path
+
+base_dir = Path(__file__).resolve().parent
+
+
 
 ## start file
 
@@ -11,7 +16,7 @@ import csv
 
 List = []
 validate()
-Wind = open("Wind_validated.csv","r")
+Wind = open(base_dir / "Wind_validated.csv", "r")
 pos = 0
 file = csv.reader(Wind)
 for row in file:

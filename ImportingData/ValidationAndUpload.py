@@ -1,7 +1,9 @@
 import csv
+from pathlib import Path
 
-csv_file = open("/ImportingData/Wind.csv","r")
-Wind = open("/ImportingData/Wind_validated.csv","w")
+base_dir = Path(__file__).resolve().parent
+csv_file = open(base_dir / "Wind.csv", "r")
+Wind = open(base_dir / "Wind_validated.csv", "w")
 
 def error_handler(row:list,pos_error:list):
     print(f"invalid data at {pos_error[0]} current loop the data is {row} with error occuring at {row[pos_error[1]]}")
