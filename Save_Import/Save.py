@@ -36,6 +36,7 @@ def saveing_analysation_name(message_format:str):
     save_analysation(message_format, filename)
 
 def verifiy_filename(filename:str):
+    path = ""
     if not filename:
         return "Filename cannot be empty."
     elif not filename.endswith(".txt"):
@@ -50,6 +51,6 @@ def verifiy_filename(filename:str):
         return "Invalid filename. Please avoid using blank spaces."
     if len(filename) > 255:
         return "Invalid filename. Please use a filename with less than 255 characters."
-    
-    return path
+    if path == "file path detected":
+        return path
 

@@ -90,8 +90,6 @@ class Verification:
                     if not self.Check_Formating(item,format["Formating"]):
                         Continue = self.error_handler(f"error: {item} is not in the correct formating", "ValueError", self.data[i])
                         
-                    
-                
             if Continue:
                 self.verified_data.append(self.data[i])
         return self.verified_data
