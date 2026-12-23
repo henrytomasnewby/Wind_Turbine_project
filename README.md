@@ -17,16 +17,21 @@ Their are two versions of the software which follows the brief provided and the 
 
 ### _Main_
 |-- Evaluation.odt
+
 |-- PDF of brief
+
 |-- dataset given in CSV
+
 |-- and this readme.md
 
 ### _Version-1_ *holds*
 |-- original code
+
 |-- evaluation.odt
 
 ### _version-2 holds_
 |--new code
+
 |--evaluation.odt
 
 ## _Methods of running,_
